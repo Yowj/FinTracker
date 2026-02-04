@@ -12,8 +12,15 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
 
   const { signupMutation, isPending, error } = useSignup();
+
+  const isValidEmail = useMemo(() => {
+    if (!formData.email) return true;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(formData.email);
+  }, [formData.email]);
 
   const handleChange = (e) => {
     setFormData((prev) => ({
@@ -29,6 +36,7 @@ export default function SignupPage() {
       hasUppercase: /[A-Z]/.test(password),
       hasLowercase: /[a-z]/.test(password),
       hasNumber: /[0-9]/.test(password),
+      hasSpecial: /[!@#$%^&*(),.?":{}|<>]/.test(password),
     };
   }, [formData.password]);
 
@@ -36,10 +44,11 @@ export default function SignupPage() {
     const checks = Object.values(passwordChecks);
     const passed = checks.filter(Boolean).length;
     if (passed === 0) return { label: "", color: "", width: "0%" };
-    if (passed === 1) return { label: "Weak", color: "bg-error", width: "25%" };
-    if (passed === 2) return { label: "Fair", color: "bg-warning", width: "50%" };
-    if (passed === 3) return { label: "Good", color: "bg-info", width: "75%" };
-    return { label: "Strong", color: "bg-success", width: "100%" };
+    if (passed === 1) return { label: "Weak", color: "bg-error", width: "20%" };
+    if (passed === 2) return { label: "Fair", color: "bg-warning", width: "40%" };
+    if (passed === 3) return { label: "Good", color: "bg-info", width: "60%" };
+    if (passed === 4) return { label: "Strong", color: "bg-success", width: "80%" };
+    return { label: "Very Strong", color: "bg-success", width: "100%" };
   }, [passwordChecks]);
 
   const passwordsMatch = confirmPassword === formData.password && confirmPassword !== "";
@@ -101,6 +110,9 @@ export default function SignupPage() {
                 name="fullName"
                 type="text"
                 required
+                autoComplete="name"
+                placeholder="John Doe"
+                aria-label="Full name"
                 value={formData.fullName}
                 onChange={handleChange}
                 className="input input-bordered w-full pl-10"
@@ -121,11 +133,23 @@ export default function SignupPage() {
                 name="email"
                 type="email"
                 required
+                autoComplete="email"
+                placeholder="you@example.com"
+                aria-label="Email address"
+                aria-invalid={emailTouched && !isValidEmail}
                 value={formData.email}
                 onChange={handleChange}
-                className="input input-bordered w-full pl-10"
+                onBlur={() => setEmailTouched(true)}
+                className={`input input-bordered w-full pl-10 ${
+                  emailTouched && formData.email && (isValidEmail ? "input-success" : "input-error")
+                }`}
               />
             </div>
+            {emailTouched && formData.email && !isValidEmail && (
+              <label className="label">
+                <span className="label-text-alt text-error">Please enter a valid email address</span>
+              </label>
+            )}
           </div>
 
           <div className="form-control">
@@ -141,6 +165,10 @@ export default function SignupPage() {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 required
+                autoComplete="new-password"
+                placeholder="Create a strong password"
+                aria-label="Password"
+                aria-describedby="password-requirements"
                 value={formData.password}
                 onChange={handleChange}
                 className="input input-bordered w-full pl-10 pr-10"
@@ -148,6 +176,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 className="absolute inset-y-0 right-0 flex items-center pr-3 text-base-content/40 hover:text-base-content transition-colors"
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -155,7 +184,7 @@ export default function SignupPage() {
             </div>
 
             {formData.password && (
-              <div className="mt-3 space-y-2">
+              <div id="password-requirements" className="mt-3 space-y-2">
                 <div className="flex items-center gap-2">
                   <div className="flex-1 h-1.5 bg-base-300 rounded-full overflow-hidden">
                     <div
@@ -163,13 +192,14 @@ export default function SignupPage() {
                       style={{ width: passwordStrength.width }}
                     />
                   </div>
-                  <span className="text-xs font-medium min-w-[50px]">{passwordStrength.label}</span>
+                  <span className="text-xs font-medium min-w-[70px]">{passwordStrength.label}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-1">
                   <CheckItem passed={passwordChecks.minLength} text="8+ characters" />
                   <CheckItem passed={passwordChecks.hasUppercase} text="Uppercase" />
                   <CheckItem passed={passwordChecks.hasLowercase} text="Lowercase" />
                   <CheckItem passed={passwordChecks.hasNumber} text="Number" />
+                  <CheckItem passed={passwordChecks.hasSpecial} text="Special char" />
                 </div>
               </div>
             )}
@@ -188,7 +218,10 @@ export default function SignupPage() {
                 name="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 required
-      
+                autoComplete="new-password"
+                placeholder="Confirm your password"
+                aria-label="Confirm password"
+                aria-invalid={confirmPassword && !passwordsMatch}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className={`input input-bordered w-full pl-10 pr-10 ${
@@ -198,6 +231,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                 className="absolute inset-y-0 right-0 flex items-center pr-3 text-base-content/40 hover:text-base-content transition-colors"
               >
                 {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -212,7 +246,7 @@ export default function SignupPage() {
 
           <button
             type="submit"
-            disabled={isPending || (confirmPassword && !passwordsMatch)}
+            disabled={isPending || !isValidEmail || (confirmPassword && !passwordsMatch)}
             className="btn btn-primary w-full mt-2"
           >
             {isPending ? (

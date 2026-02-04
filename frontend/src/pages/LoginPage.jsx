@@ -9,6 +9,7 @@ export default function LoginPage() {
     password: "",
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   const { loginMutation, isPending, error } = useLogin();
 
@@ -66,6 +67,9 @@ export default function LoginPage() {
                 name="email"
                 type="email"
                 required
+                autoComplete="email"
+                placeholder="you@example.com"
+                aria-label="Email address"
                 value={formData.email}
                 onChange={handleChange}
                 className="input input-bordered w-full pl-10"
@@ -86,6 +90,9 @@ export default function LoginPage() {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 required
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                aria-label="Password"
                 value={formData.password}
                 onChange={handleChange}
                 className="input input-bordered w-full pl-10 pr-10"
@@ -93,6 +100,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 className="absolute inset-y-0 right-0 flex items-center pr-3 text-base-content/40 hover:text-base-content transition-colors"
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -100,10 +108,28 @@ export default function LoginPage() {
             </div>
           </div>
 
+          <div className="flex items-center justify-between">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="checkbox checkbox-primary checkbox-sm"
+              />
+              <span className="label-text">Remember me</span>
+            </label>
+            <Link
+              to="/forgot-password"
+              className="text-sm link link-primary"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
           <button
             type="submit"
             disabled={isPending}
-            className="btn btn-primary w-full mt-2"
+            className="btn btn-primary w-full"
           >
             {isPending ? (
               <>
