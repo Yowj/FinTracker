@@ -21,9 +21,8 @@ const transactionSchema = new mongoose.Schema(
       type: String,
       required: true,
       default: () =>
-        new Date()("en-US", {
+        new Date().toLocaleDateString("en-US", {
           timeZone: "Asia/Manila",
-          hour12: false,
         }),
     },
 

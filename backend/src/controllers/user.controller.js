@@ -4,9 +4,11 @@ import User from "../models/user.model.js";
 
 export const createTransaction = async (req, res) => {
   try {
-    const { userId, amount, category, date, description, type } = req.body;
+    const { amount, category, date, description, type } = req.body;
+    const user = req.user;
+    const userId = user._id;
 
-    if (!amount || !category || !date || !userId) {
+    if (!amount || !category || !date) {
       return res.status(400).json({
         success: false,
         message: "All fields are required",
@@ -22,15 +24,6 @@ export const createTransaction = async (req, res) => {
       description,
       type,
     });
-
-    // Populate accounts.transactions with actual transaction docs
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
 
     const targetAccount = user.accounts.find((account) => account.name === category);
     if (!targetAccount) {
@@ -57,6 +50,7 @@ export const createTransaction = async (req, res) => {
 export const getAllTransactionById = async (req, res) => {
   try {
     const { id: userId } = req.params;
+    const authenticatedUserId = req.user._id.toString();
 
     if (!userId) {
       return res.status(400).json({
@@ -64,6 +58,15 @@ export const getAllTransactionById = async (req, res) => {
         message: "User ID is required",
       });
     }
+
+    // Verify user can only access their own transactions
+    if (userId !== authenticatedUserId) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: You can only access your own transactions",
+      });
+    }
+
     const transactions = await Transaction.find({ userId });
     return res.status(200).json({
       success: true,
@@ -85,12 +88,32 @@ export const deleteTransaction = async (req, res) => {
         message: "Transaction ID is required",
       });
     }
-    const transaction = await Transaction.findByIdAndDelete(transactionId);
+
+    // Find transaction first to verify ownership
+    const transaction = await Transaction.findById(transactionId);
     if (!transaction) {
       return res.status(404).json({
         success: false,
         message: "Transaction not found",
       });
+    }
+
+    // Verify the transaction belongs to the authenticated user
+    if (transaction.userId.toString() !== user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: You can only delete your own transactions",
+      });
+    }
+
+    // Delete the transaction
+    await Transaction.findByIdAndDelete(transactionId);
+
+    // Remove transaction reference from the account's transactions array
+    for (const account of user.accounts) {
+      account.transactions = account.transactions.filter(
+        (txId) => txId.toString() !== transactionId
+      );
     }
 
     await user.updateAccountBalance();
@@ -150,12 +173,31 @@ export const deleteAccount = async (req, res) => {
         message: "User ID and account name are required",
       });
     }
+
+    // Find the account to be deleted
+    const accountToDelete = user.accounts.find((account) => account.name === accountName);
+    if (!accountToDelete) {
+      return res.status(404).json({
+        success: false,
+        message: `Account '${accountName}' not found`,
+      });
+    }
+
+    // Delete all transactions associated with this account
+    await Transaction.deleteMany({
+      userId: user._id,
+      category: accountName,
+    });
+
+    // Remove the account from user's accounts
     user.accounts = user.accounts.filter((account) => account.name !== accountName);
-    await user.save();
+
+    // Recalculate capital after account deletion
+    await user.updateAccountBalance();
 
     return res.status(200).json({
       success: true,
-      message: `${accountName}Account deleted successfully, your new capital balance is ${user.capital}`,
+      message: `${accountName} Account deleted successfully, your new capital balance is ${user.capital}`,
     });
   } catch (error) {
     handleError(error, "deleteAccount", res);
