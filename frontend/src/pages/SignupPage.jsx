@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router";
-import { Mail, Lock, Eye, EyeOff, User, AlertCircle, Loader2, Check, X, ArrowLeft } from "lucide-react";
+import { User, Mail, Lock, Loader2 } from "lucide-react";
 import useSignup from "../hooks/useSignup";
 
 export default function SignupPage() {
@@ -10,9 +10,6 @@ export default function SignupPage() {
     fullName: "",
   });
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [emailTouched, setEmailTouched] = useState(false);
 
   const { signupMutation, isPending, error } = useSignup();
 
@@ -29,28 +26,6 @@ export default function SignupPage() {
     }));
   };
 
-  const passwordChecks = useMemo(() => {
-    const password = formData.password;
-    return {
-      minLength: password.length >= 8,
-      hasUppercase: /[A-Z]/.test(password),
-      hasLowercase: /[a-z]/.test(password),
-      hasNumber: /[0-9]/.test(password),
-      hasSpecial: /[!@#$%^&*(),.?":{}|<>]/.test(password),
-    };
-  }, [formData.password]);
-
-  const passwordStrength = useMemo(() => {
-    const checks = Object.values(passwordChecks);
-    const passed = checks.filter(Boolean).length;
-    if (passed === 0) return { label: "", color: "", width: "0%" };
-    if (passed === 1) return { label: "Weak", color: "bg-error", width: "20%" };
-    if (passed === 2) return { label: "Fair", color: "bg-warning", width: "40%" };
-    if (passed === 3) return { label: "Good", color: "bg-info", width: "60%" };
-    if (passed === 4) return { label: "Strong", color: "bg-success", width: "80%" };
-    return { label: "Very Strong", color: "bg-success", width: "100%" };
-  }, [passwordChecks]);
-
   const passwordsMatch = confirmPassword === formData.password && confirmPassword !== "";
 
   const handleSubmit = async (e) => {
@@ -61,49 +36,105 @@ export default function SignupPage() {
     signupMutation(formData);
   };
 
-  const CheckItem = ({ passed, text }) => (
-    <div className={`flex items-center gap-2 text-xs ${passed ? "text-success" : "text-base-content/50"}`}>
-      {passed ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
-      {text}
-    </div>
-  );
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-base-200 p-4">
-      <div className="w-full max-w-md p-8 space-y-6 rounded-2xl shadow-xl bg-base-100">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1 text-sm text-base-content/60 hover:text-primary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Home
-        </Link>
+    <div className="min-h-screen relative overflow-hidden flex items-center justify-center"
+      style={{
+        background: "linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)"
+      }}
+    >
+      {/* Background decorations */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Mountains */}
+        <svg className="absolute bottom-0 left-0 w-full" viewBox="0 0 1440 400" preserveAspectRatio="none">
+          <path fill="rgba(102, 51, 153, 0.6)" d="M0,400 L0,250 Q200,150 400,200 T800,180 T1200,220 T1440,200 L1440,400 Z" />
+          <path fill="rgba(75, 35, 130, 0.7)" d="M0,400 L0,300 Q300,200 600,280 T1200,260 L1440,300 L1440,400 Z" />
+          <path fill="rgba(50, 25, 100, 0.8)" d="M0,400 L0,350 Q400,280 800,320 T1440,340 L1440,400 Z" />
+        </svg>
 
-        <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-            <User className="w-8 h-8 text-primary" />
-          </div>
-          <h2 className="text-3xl font-bold text-primary mb-2">Create account</h2>
-          <p className="text-sm text-base-content/70">
-            Start tracking your finances today
-          </p>
+        {/* Clouds */}
+        <div className="absolute top-[20%] left-[10%] opacity-40">
+          <svg width="120" height="60" viewBox="0 0 120 60">
+            <ellipse cx="30" cy="40" rx="30" ry="20" fill="rgba(100, 80, 140, 0.8)" />
+            <ellipse cx="60" cy="35" rx="35" ry="25" fill="rgba(100, 80, 140, 0.8)" />
+            <ellipse cx="90" cy="40" rx="30" ry="20" fill="rgba(100, 80, 140, 0.8)" />
+          </svg>
+        </div>
+        <div className="absolute top-[30%] right-[15%] opacity-30">
+          <svg width="100" height="50" viewBox="0 0 100 50">
+            <ellipse cx="25" cy="35" rx="25" ry="15" fill="rgba(80, 60, 120, 0.8)" />
+            <ellipse cx="50" cy="30" rx="30" ry="20" fill="rgba(80, 60, 120, 0.8)" />
+            <ellipse cx="75" cy="35" rx="25" ry="15" fill="rgba(80, 60, 120, 0.8)" />
+          </svg>
         </div>
 
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          {error && (
-            <div className="alert alert-error">
-              <AlertCircle className="w-5 h-5" />
-              <span>{error}</span>
-            </div>
-          )}
+        {/* Stars */}
+        <div className="absolute top-[15%] left-[30%] w-2 h-2 bg-white rounded-full opacity-80" />
+        <div className="absolute top-[25%] left-[50%] w-1.5 h-1.5 bg-white rounded-full opacity-60" />
+        <div className="absolute top-[10%] right-[25%] w-2 h-2 bg-white rounded-full opacity-70" />
+        <div className="absolute top-[35%] right-[35%] w-1 h-1 bg-white rounded-full opacity-50" />
+        <div className="absolute top-[20%] right-[10%] w-1.5 h-1.5 bg-white rounded-full opacity-60" />
 
-          <div className="form-control">
-            <label htmlFor="fullName" className="label">
-              <span className="label-text font-medium">Full Name</span>
-            </label>
+        {/* Shooting stars */}
+        <div className="absolute top-[20%] right-[20%] w-20 h-0.5 bg-gradient-to-r from-white to-transparent rotate-[135deg] opacity-60" />
+        <div className="absolute top-[40%] right-[5%] w-16 h-0.5 bg-gradient-to-r from-white to-transparent rotate-[135deg] opacity-50" />
+        <div className="absolute top-[15%] left-[15%] w-12 h-0.5 bg-gradient-to-r from-white to-transparent rotate-[135deg] opacity-40" />
+      </div>
+
+      {/* Signup Card */}
+      <div className="relative z-10 w-full max-w-md mx-4 rounded-lg overflow-hidden shadow-2xl">
+        {/* Top Purple Section */}
+        <div
+          className="relative h-48 flex flex-col items-center justify-center text-white overflow-hidden"
+          style={{
+            background: "linear-gradient(180deg, #4a3f8a 0%, #6b5b95 50%, #8b7aa8 100%)"
+          }}
+        >
+          {/* Card mountains */}
+          <svg className="absolute bottom-0 left-0 w-full" viewBox="0 0 400 100" preserveAspectRatio="none">
+            <path fill="rgba(90, 70, 150, 0.8)" d="M0,100 L0,60 L80,30 L160,70 L240,20 L320,60 L400,40 L400,100 Z" />
+            <path fill="rgba(70, 50, 130, 0.9)" d="M0,100 L0,80 L100,50 L200,80 L300,45 L400,70 L400,100 Z" />
+          </svg>
+
+          {/* Moon */}
+          <div className="absolute top-6 right-12 w-14 h-14 rounded-full bg-gradient-to-br from-purple-200 to-purple-400 opacity-60" />
+
+          {/* Stars in card */}
+          <div className="absolute top-4 left-10 w-1 h-1 bg-white rounded-full opacity-70" />
+          <div className="absolute top-10 left-20 w-1.5 h-1.5 bg-white rounded-full opacity-50" />
+          <div className="absolute top-6 right-28 w-1 h-1 bg-white rounded-full opacity-60" />
+
+          {/* Welcome text */}
+          <div className="relative z-10 text-center px-8">
+            <h1 className="text-2xl font-semibold mb-2">Join FinTracker</h1>
+            <p className="text-sm text-purple-200 opacity-80">
+              Start your financial journey today
+            </p>
+          </div>
+
+          {/* Login link */}
+          <Link
+            to="/login"
+            className="absolute bottom-3 text-sm text-purple-200 hover:text-white transition-colors"
+          >
+            Already have an account? Login
+          </Link>
+        </div>
+
+        {/* Bottom White Section */}
+        <div className="bg-white px-8 py-6">
+          <h2 className="text-center text-purple-700 font-semibold tracking-wider text-sm mb-5">
+            CREATE ACCOUNT
+          </h2>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {error && (
+              <p className="text-sm text-red-500 text-center">{error}</p>
+            )}
+
+            {/* Full Name Input */}
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <User className="w-5 h-5 text-base-content/40" />
+              <span className="absolute inset-y-0 left-0 flex items-center pl-4">
+                <User className="w-4 h-4 text-purple-400" />
               </span>
               <input
                 id="fullName"
@@ -111,22 +142,17 @@ export default function SignupPage() {
                 type="text"
                 required
                 autoComplete="name"
-                placeholder="John Doe"
-                aria-label="Full name"
+                placeholder="Full Name"
                 value={formData.fullName}
                 onChange={handleChange}
-                className="input input-bordered w-full pl-10"
+                className="w-full pl-12 pr-4 py-3 bg-purple-50 border-0 rounded-full text-sm text-gray-700 placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
               />
             </div>
-          </div>
 
-          <div className="form-control">
-            <label htmlFor="email" className="label">
-              <span className="label-text font-medium">Email address</span>
-            </label>
+            {/* Email Input */}
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <Mail className="w-5 h-5 text-base-content/40" />
+              <span className="absolute inset-y-0 left-0 flex items-center pl-4">
+                <Mail className="w-4 h-4 text-purple-400" />
               </span>
               <input
                 id="email"
@@ -134,138 +160,71 @@ export default function SignupPage() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="you@example.com"
-                aria-label="Email address"
-                aria-invalid={emailTouched && !isValidEmail}
+                placeholder="Email"
                 value={formData.email}
                 onChange={handleChange}
-                onBlur={() => setEmailTouched(true)}
-                className={`input input-bordered w-full pl-10 ${
-                  emailTouched && formData.email && (isValidEmail ? "input-success" : "input-error")
-                }`}
+                className="w-full pl-12 pr-4 py-3 bg-purple-50 border-0 rounded-full text-sm text-gray-700 placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
               />
             </div>
-            {emailTouched && formData.email && !isValidEmail && (
-              <label className="label">
-                <span className="label-text-alt text-error">Please enter a valid email address</span>
-              </label>
+            {formData.email && !isValidEmail && (
+              <p className="text-xs text-red-500 text-center">Please enter a valid email</p>
             )}
-          </div>
 
-          <div className="form-control">
-            <label htmlFor="password" className="label">
-              <span className="label-text font-medium">Password</span>
-            </label>
+            {/* Password Input */}
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <Lock className="w-5 h-5 text-base-content/40" />
+              <span className="absolute inset-y-0 left-0 flex items-center pl-4">
+                <Lock className="w-4 h-4 text-purple-400" />
               </span>
               <input
                 id="password"
                 name="password"
-                type={showPassword ? "text" : "password"}
+                type="password"
                 required
                 autoComplete="new-password"
-                placeholder="Create a strong password"
-                aria-label="Password"
-                aria-describedby="password-requirements"
+                placeholder="Password"
                 value={formData.password}
                 onChange={handleChange}
-                className="input input-bordered w-full pl-10 pr-10"
+                className="w-full pl-12 pr-4 py-3 bg-purple-50 border-0 rounded-full text-sm text-gray-700 placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-base-content/40 hover:text-base-content transition-colors"
-              >
-                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
             </div>
 
-            {formData.password && (
-              <div id="password-requirements" className="mt-3 space-y-2">
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1.5 bg-base-300 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full ${passwordStrength.color} transition-all duration-300`}
-                      style={{ width: passwordStrength.width }}
-                    />
-                  </div>
-                  <span className="text-xs font-medium min-w-[70px]">{passwordStrength.label}</span>
-                </div>
-                <div className="grid grid-cols-2 gap-1">
-                  <CheckItem passed={passwordChecks.minLength} text="8+ characters" />
-                  <CheckItem passed={passwordChecks.hasUppercase} text="Uppercase" />
-                  <CheckItem passed={passwordChecks.hasLowercase} text="Lowercase" />
-                  <CheckItem passed={passwordChecks.hasNumber} text="Number" />
-                  <CheckItem passed={passwordChecks.hasSpecial} text="Special char" />
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="form-control">
-            <label htmlFor="confirmPassword" className="label">
-              <span className="label-text font-medium">Confirm Password</span>
-            </label>
+            {/* Confirm Password Input */}
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <Lock className="w-5 h-5 text-base-content/40" />
+              <span className="absolute inset-y-0 left-0 flex items-center pl-4">
+                <Lock className="w-4 h-4 text-purple-400" />
               </span>
               <input
                 id="confirmPassword"
                 name="confirmPassword"
-                type={showConfirmPassword ? "text" : "password"}
+                type="password"
                 required
                 autoComplete="new-password"
-                placeholder="Confirm your password"
-                aria-label="Confirm password"
-                aria-invalid={confirmPassword && !passwordsMatch}
+                placeholder="Confirm Password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className={`input input-bordered w-full pl-10 pr-10 ${
-                  confirmPassword && (passwordsMatch ? "input-success" : "input-error")
-                }`}
+                className="w-full pl-12 pr-4 py-3 bg-purple-50 border-0 rounded-full text-sm text-gray-700 placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-300"
               />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-base-content/40 hover:text-base-content transition-colors"
-              >
-                {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
             </div>
             {confirmPassword && !passwordsMatch && (
-              <label className="label">
-                <span className="label-text-alt text-error">Passwords do not match</span>
-              </label>
+              <p className="text-xs text-red-500 text-center">Passwords do not match</p>
             )}
-          </div>
 
-          <button
-            type="submit"
-            disabled={isPending || !isValidEmail || (confirmPassword && !passwordsMatch)}
-            className="btn btn-primary w-full mt-2"
-          >
-            {isPending ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                Creating account...
-              </>
-            ) : (
-              "Create account"
-            )}
-          </button>
-        </form>
-
-        <p className="text-center text-sm text-base-content/70">
-          Already have an account?{" "}
-          <Link to="/login" className="link link-primary font-medium">
-            Sign in
-          </Link>
-        </p>
+            {/* Signup Button */}
+            <div className="pt-3 flex justify-center">
+              <button
+                type="submit"
+                disabled={isPending || !isValidEmail || (confirmPassword && !passwordsMatch)}
+                className="px-10 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white text-sm font-medium rounded-full hover:from-purple-700 hover:to-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 transition-all"
+              >
+                {isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  "SIGN UP"
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
